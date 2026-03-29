@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winner History - FILAGAMING</title>
+    <style>
+        body { font-family: sans-serif; background: #0f0f0f; color: white; text-align: center; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #1a1a1a; padding: 25px; border-radius: 12px; }
+        h1 { color: #ffd700; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border-bottom: 1px solid #333; }
+        th { background: #333; color: #fff; }
+        .date-tag { background: #444; padding: 2px 6px; border-radius: 4px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📜 WINNER HISTORY</h1>
+    <a href="index.html" style="color: #00ccff; text-decoration: none;">← Kembali ke Live Leaderboard</a>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Username</th>
+                <th>Kemenangan</th>
+            </tr>
+        </thead>
+        <tbody id="historyBody">
+            </tbody>
+    </table>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA6UCHiue-t11iH69O7cKIeY8mSSazZ-4o",
+    authDomain: "cafe-no-limit.firebaseapp.com",
+    projectId: "cafe-no-limit",
+    storageBucket: "cafe-no-limit.firebasestorage.app",
+    messagingSenderId: "621635700544",
+    appId: "1:621635700544:web:7edb477985df61f47edca5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Show EVERYTHING sorted by Date and then by Winnings
+  const q = query(collection(db, "event_rankings"), orderBy("event_date", "desc"), orderBy("winnings", "desc"));
+
+  onSnapshot(q, (snapshot) => {
+    const historyBody = document.getElementById("historyBody");
+    historyBody.innerHTML = ""; 
+    snapshot.docs.forEach((doc) => {
+      const data = doc.data();
+      historyBody.innerHTML += `
+        <tr>
+          <td><span class="date-tag">${data.event_date}</span></td>
+          <td>${data.username}</td>
+          <td>Rp ${Number(data.winnings).toLocaleString('id-ID')}</td>
+        </tr>`;
+    });
+  });
+</script>
+</body>
+</html>
